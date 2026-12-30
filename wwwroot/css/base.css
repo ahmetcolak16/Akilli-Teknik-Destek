@@ -1,0 +1,60 @@
+/* Akıllı Teknik Destek tasarım sistemi, 1/3: değişkenler, yazı ve temel öğeler.
+   Fikir "hat": her arıza, bildirildiği yerden çözüme giden bir hattın üstünde ilerler.
+   Kimlik alet sarısı ve mürekkep; kırmızı, mavi ve yeşil yalnızca durum anlatır. */
+@font-face { font-family:"Mona Sans"; src:url(/fonts/mona-sans-latin-ext.woff2) format("woff2"); font-weight:200 900; font-stretch:75% 125%; font-display:swap;
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF }
+@font-face { font-family:"Mona Sans"; src:url(/fonts/mona-sans-latin.woff2) format("woff2"); font-weight:200 900; font-stretch:75% 125%; font-display:swap;
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD }
+
+:root {
+  /* Kimlik */
+  --yellow:#ffc91a; --yellow-2:#f5b800; --yellow-soft:#fff4cc;
+  --ink:#15171a; --ink-2:#434a50; --ink-3:#646c72;
+  /* Yüzey ve çizgi */
+  --canvas:#eff1ee; --surface:#fff; --sunken:#f6f7f5; --press:#e6e9e5;
+  --line:#e2e5e1; --line-2:#ccd1cb; --field:#868e8a;
+  /* Durum */
+  --open:#cf3520; --open-soft:#fdeae6; --progress:#1c5bd0; --progress-soft:#e6eefc; --solved:#0c7a54; --solved-soft:#def3e9;
+  /* Yazı: tek aile, üç genişlik. Dar etiketler, normal metin, geniş başlıklar. */
+  --font:"Mona Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --xs:.75rem; --sm:.8125rem; --md:.875rem; --lg:1rem; --xl:1.25rem; --title:1.5rem;
+  /* Boşluk ve biçim */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --r1:5px; --r2:8px; --r3:14px; --control:38px;
+  --shadow-1:0 1px 2px rgb(21 23 26/.07); --shadow-2:0 2px 6px rgb(21 23 26/.08),0 14px 34px rgb(21 23 26/.16); --shadow-3:0 4px 12px rgb(21 23 26/.1),0 30px 80px rgb(21 23 26/.28);
+  --focus:0 0 0 2px var(--surface),0 0 0 4px var(--ink),0 0 0 7px var(--yellow);
+  --fast:110ms; --base:180ms; --slow:320ms; --out:cubic-bezier(.2,.8,.2,1); --move:cubic-bezier(.5,0,.1,1);
+}
+.acik { --tone:var(--open); --soft:var(--open-soft) } .inceleniyor { --tone:var(--progress); --soft:var(--progress-soft) } .cozuldu { --tone:var(--solved); --soft:var(--solved-soft) }
+
+*,*::before,*::after { box-sizing:border-box }
+html { color-scheme:light; -webkit-text-size-adjust:100%; scrollbar-color:var(--line-2) transparent }
+body { margin:0; background:var(--canvas); color:var(--ink); font:400 var(--md)/1.5 var(--font); overflow-wrap:anywhere; -webkit-font-smoothing:antialiased }
+h1,h2,h3,p,dl,dd,ol,ul,figure { margin:0; padding:0 }
+ol,ul { list-style:none }
+i { font-style:normal }
+h1,h2,h3 { font-stretch:112%; font-weight:650; line-height:1.2; letter-spacing:-.022em; text-wrap:balance }
+h1 { font-size:var(--title) } h2 { font-size:var(--lg); letter-spacing:-.012em }
+h1:focus,dialog:focus { outline:none }
+small { font-size:var(--sm); color:var(--ink-3) }
+svg { flex:none; display:block }
+a { color:inherit; font-weight:600; text-decoration-color:var(--line-2); text-decoration-thickness:1.5px; text-underline-offset:4px; transition:text-decoration-color var(--fast) }
+a:hover { text-decoration-color:currentColor }
+mark { padding:0 1px; margin:0 -1px; border-radius:2px; background:var(--yellow); color:inherit }
+[hidden] { display:none!important }
+:focus-visible { outline:none; border-radius:var(--r1); box-shadow:var(--focus) }
+kbd { white-space:nowrap }
+h1:focus-visible,main:focus-visible { box-shadow:none }
+::selection { background:var(--yellow); color:var(--ink) }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+#live { top:0 }
+
+/* Açılış: hat üstünde gidip gelen istasyon */
+.boot { display:grid; place-items:center; min-height:100dvh }
+.boot i { position:relative; width:120px; height:6px; border-radius:3px; background:var(--line-2) }
+.boot i::after { content:""; position:absolute; top:-6px; left:0; width:18px; height:18px; border:5px solid var(--ink); border-radius:50%; background:var(--yellow); animation:shuttle 900ms var(--move) infinite alternate }
+@keyframes shuttle { to { left:102px } }
+@keyframes spin { to { transform:rotate(1turn) } }
+@keyframes rise { from { opacity:0; transform:translateY(8px) } }
+@keyframes fade { from { opacity:0 } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after,::backdrop { animation:none!important; transition-duration:.01ms!important; transition-delay:0s!important } }
